@@ -1,39 +1,53 @@
-# GuardTruth AI — Sahte Haber Tespiti (FET312)
+# GuardTruth AI - FET312
 
-FET312 Derin Öğrenme dersi final projemiz. Temel sorumuz net: önceden eğitilmiş GloVe (100d) kelime vektörleriyle başlatılan bir Bi-LSTM modeli, sıfırdan eğitilen bir Bi-LSTM modeline göre sahte haber tespitinde daha yüksek doğruluk ve makro F1-skoru elde edebilir mi?
+This repository contains the GuardTruth fake-news classification project.
 
-## Ekip
+## Ali Mahdi Salih
 
-- **Ali Mahdi Salih Alhaji** (`23040301003`, `alimahdisalihalhaji@stu.topkapi.edu.tr`): veri temizleme, ön işleme, temel model, A modeli (sıfırdan LSTM/Bi-LSTM/GRU).
-- **Ala Buveıdanı** (`24040301051`, `alabuveidani@stu.topkapi.edu.tr`): B modeli (GloVe ile aktarım öğrenmesi), test ve değerlendirme, rapor, sunum videosu.
+Ali's responsibilities:
 
-## Veri seti ve ağırlıklar
+- Merge and clean the Fake and Real news datasets.
+- Remove duplicate and empty records.
+- Create stratified 70/15/15 train, validation, and test splits.
+- Build a majority baseline and TF-IDF Logistic Regression baseline.
+- Train the Bi-LSTM Model A with seeds 42, 123, and 999.
+- Save metrics, learning curves, confusion matrices, and model checkpoints.
 
-Clément Bisaillon'ın Kaggle'daki Fake and Real News veri setini kullanıyoruz (CC BY-NC-SA 4.0):
-https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset
+## Reproduce
 
-Toplam 44.898 haber kaydı var (21.417 gerçek, 23.481 sahte). Sütunlar: `title`, `text`, `subject`, `date`. Sınıf oranlarını koruyarak %70 eğitim (31.428) / %15 doğrulama (6.735) / %15 test (6.735) şeklinde böldük. Veri sızıntısını önlemek için `"WASHINGTON (Reuters) -"` gibi ajans öneklerini regex ile temizliyor, ardından tekrar eden ve boş satırları siliyoruz.
+1. Create a Python 3.11 virtual environment.
+2. Install dependencies:
 
-Aktarım öğrenmesi için Stanford NLP'nin Wikipedia 2014 + Gigaword 5 üzerinde eğitilmiş GloVe 100d (`glove.6B.100d.txt`) vektörlerini kullanıyoruz:
-https://nlp.stanford.edu/projects/glove/
+   ```powershell
+   pip install -r requirements.txt
+   ```
 
-Sözlük dışı (OOV) kelimeler ortalama vektörle başlatılıp ince ayara (fine-tuning) alınıyor.
+3. Run the complete pipeline:
 
-## Modeller ve karşılaştırma
+   ```powershell
+   python run_guardtruth.py
+   ```
 
-- **Temel model:** TF-IDF + Lojistik Regresyon ve çoğunluk sınıfı (Majority Class) referansı.
-- **A modeli (sıfırdan):** 100 boyutlu rastgele embedding, 2 katmanlı Bi-LSTM (64 birim), karşılaştırma için GRU (64 birim), dropout 0.3, sigmoid çıkış.
-- **B modeli (GloVe):** GloVe 100d üzerinde Bi-LSTM. İki aşamalı eğitim: önce embedding katmanı donduruluyor, sonra `lr=1e-4` ile ince ayar yapılıyor.
+4. Alternatively, run:
+   - `notebooks/01_eda_and_preprocessing_ali.ipynb`
+   - `notebooks/02_baseline_and_modelA_ali.ipynb`
 
-Tüm modeller aynı veri bölünmesi, 256 token sınırı, Adam optimizer, en fazla 20 epoch ve erken durdurma (`patience=3`) ile eğitiliyor. Sonuçları üç farklı tohumla (`42`, `123`, `999`) ortalama ± standart sapma olarak raporluyoruz. Ana metrik makro F1; yanında accuracy, precision, recall ve karışıklık matrisi de yer alıyor.
+## Outputs
 
-## Colab'da çalıştırma
+- `data/processed/train.csv`
+- `data/processed/validation.csv`
+- `data/processed/test.csv`
+- `results/metrics/baseline_results.csv`
+- `results/metrics/modelA_results.csv`
+- `results/metrics/modelA_summary.csv`
+- `results/checkpoints/modelA_seed_*.keras`
+- `results/figures/modelA_curves.png`
 
-Notebook'u Google Colab'da açıp çalışma zamanını **T4 GPU** olarak seçin (`Runtime` -> `Change runtime type`).
+## Dataset counts
 
-Repoyu klonlayıp paketleri kurun:
+- Raw merge: 44,898 rows
+- Training split: 27,370 rows
+- Validation split: 5,865 rows
+- Test split: 5,865 rows
 
-```bash
-!git clone https://github.com/AlaBuveidani/GuardTruth-AI-FET312.git
-%cd GuardTruth-AI-FET312
-!pip install -r requirements.txt
+Rows were removed during cleaning because they were duplicates or had no usable text.
